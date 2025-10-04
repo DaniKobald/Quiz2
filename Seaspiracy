@@ -1,0 +1,906 @@
+function App() {
+  const { useState, useEffect, useMemo, useRef } = React;
+
+  // ---------------------------
+  // Site content
+  // ---------------------------
+  const infoContent = {
+    title: "Seaspiracy – Overview",
+    subtitle:
+      "Netflix documentary about the impact of industrial fishing on oceans, animals, and the climate.",
+    bullets: [
+      "Discusses overfishing, bycatch, dolphin and whale hunting, shark finning, and ocean pollution.",
+      "Questions the ‘Dolphin Safe’ label and certifications like the MSC (Marine Stewardship Council).",
+      "Highlights ghost nets (lost or discarded fishing gear) as a major source of ocean plastic.",
+      "Mentions solutions like stronger regulations, marine protected areas, and different consumer choices.",
+      "Controversy: Some numbers and claims are debated by experts — balanced research is important."
+    ],
+    imgAlt: "Ocean image placeholder",
+  };
+
+  // ---------------------------
+  // Quiz data
+  // ---------------------------
+  const QUESTION_TIME = 20; // seconds per question
+  const BASE_POINTS = 1000; // base points per correct answer
+  const MAX_BONUS = 500; // speed bonus
+
+  const questions = [
+    {
+      q: "What is the main focus of Seaspiracy?",
+      options: [
+        "Sustainable forestry",
+        "The impact of fishing on oceans and wildlife",
+        "Noise pollution in big cities",
+        "The fashion industry"
+      ],
+      correct: 1,
+      explanation:
+        "The film looks at industrial fishing, bycatch, overfishing, and their effects on ocean ecosystems."
+    },
+    {
+      q: "What motivated Ali Tabrizi to make the documentary?",
+      options: [
+        "His love for dolphins and whales",
+        "His studies in marine biology",
+        "A school project",
+        "His job in a fishing company"
+      ],
+      correct: 0,
+      explanation:
+        "Ali Tabrizi was motivated by his love for dolphins and whales to make the documentary."
+    },
+    {
+      q: "Which of the following is mentioned as a threat to marine life?",
+      options: [
+        "Wind farms",
+        "Cruise tourism",
+        "Plastic straws",
+        "Industrial fishing"
+      ],
+      correct: 3,
+      explanation:
+        "Industrial fishing is highlighted as a significant threat to marine life in the documentary."
+    },
+    {
+      q: "What does the documentary say about plastic pollution in the ocean?",
+      options: [
+        "It is mostly caused by household waste",
+        "Fishing nets are a major source",
+        "Plastic bottles are the main problem",
+        "It is no longer a big issue"
+      ],
+      correct: 1,
+      explanation:
+        "The documentary states that fishing nets are a major source of plastic pollution in the ocean."
+    },
+    {
+      q: "What does Seaspiracy say about 'sustainable fishing'?",
+      options: [
+        "It is completely possible",
+        "It is a marketing myth",
+        "It is supported by all scientists",
+        "It only applies to large companies"
+      ],
+      correct: 1,
+      explanation:
+        "Seaspiracy argues that 'sustainable fishing' is largely a marketing myth."
+    },
+    {
+      q: "What kind of certification is criticized in the film?",
+      options: [
+        "Fairtrade",
+        "Dolphin Safe",
+        "Organic",
+        "Eco Energy"
+      ],
+      correct: 1,
+      explanation:
+        "The 'Dolphin Safe' certification is criticized in the film for not being fully reliable."
+    },
+    {
+      q: "According to the film, how are dolphins sometimes killed?",
+      options: [
+        "For sport",
+        "By accident in fishing nets",
+        "Because they attack boats",
+        "To collect their skin"
+      ],
+      correct: 1,
+      explanation:
+        "Dolphins are sometimes killed by accident in fishing nets, as shown in the film."
+    },
+    {
+      q: "Which sea animal is hunted in Taiji, Japan, as shown in the film?",
+      options: [
+        "Whales",
+        "Turtles",
+        "Seals",
+        "Sharks"
+      ],
+      correct: 0,
+      explanation:
+        "Whales are hunted in Taiji, Japan, as depicted in the documentary."
+    },
+    {
+      q: "What does the documentary say about fish farms?",
+      options: [
+        "They are clean and safe",
+        "They help restore the oceans",
+        "They have pollution and disease problems",
+        "They are the best solution"
+      ],
+      correct: 2,
+      explanation:
+        "The documentary highlights that fish farms often have pollution and disease problems."
+    },
+    {
+      q: "What health issue is linked to eating fish in Seaspiracy?",
+      options: [
+        "Vitamin deficiency",
+        "Mercury contamination",
+        "Lack of protein",
+        "Allergies"
+      ],
+      correct: 1,
+      explanation:
+        "Mercury contamination is linked to eating fish in Seaspiracy, raising health concerns."
+    },
+    {
+      q: "What global problem is connected to fishing in the film?",
+      options: [
+        "Climate change",
+        "Urban growth",
+        "Global warming denial",
+        "Overpopulation on land"
+      ],
+      correct: 0,
+      explanation:
+        "The film connects fishing practices to the global problem of climate change."
+    },
+    {
+      q: "What does the documentary suggest people should do to help the oceans?",
+      options: [
+        "Recycle more",
+        "Stop eating fish",
+        "Use paper straws",
+        "Clean beaches"
+      ],
+      correct: 1,
+      explanation:
+        "The documentary suggests that stopping fish consumption is a key way to help the oceans."
+    },
+    {
+      q: "How does the film describe the relationship between humans and the ocean?",
+      options: [
+        "Respectful and balanced",
+        "Competitive and fair",
+        "Destructive and exploitative",
+        "Natural and harmonious"
+      ],
+      correct: 2,
+      explanation:
+        "The film portrays the relationship between humans and the ocean as destructive and exploitative."
+    },
+    {
+      q: "What is the main message of Seaspiracy?",
+      options: [
+        "The ocean is too big to be harmed",
+        "Everyone should become a fisherman",
+        "Ocean life is in danger and we must act",
+        "Plastic is the only problem"
+      ],
+      correct: 2,
+      explanation:
+        "The main message of Seaspiracy is that ocean life is in danger and urgent action is needed."
+    },
+    {
+      q: "How do the oceans help fight climate change?",
+      options: [
+        "By producing more oxygen than land plants",
+        "By storing large amounts of carbon dioxide",
+        "By reflecting sunlight back into space",
+        "By cooling the atmosphere with icebergs"
+      ],
+      correct: 1,
+      explanation:
+        "Oceans help fight climate change by storing large amounts of carbon dioxide."
+    },
+    {
+      q: "What role do fish play in the ocean’s carbon cycle?",
+      options: [
+        "They create new carbon in the water",
+        "Their movement helps mix warm and cold water, which spreads nutrients and stores carbon",
+        "They increase ocean temperature",
+        "They have no real effect on the climate"
+      ],
+      correct: 1,
+      explanation:
+        "Fish movement helps mix ocean waters, spreading nutrients and contributing to carbon storage."
+    },
+    {
+      q: "According to the film, what happens when large fish populations disappear?",
+      options: [
+        "The ocean becomes cleaner",
+        "Carbon storage in the ocean decreases",
+        "Coral reefs grow faster",
+        "There are more small fish"
+      ],
+      correct: 1,
+      explanation:
+        "When large fish populations disappear, the ocean's ability to store carbon decreases."
+    },
+    {
+      q: "How does carbon storage in the ocean compare to carbon storage on land?",
+      options: [
+        "The ocean stores much less carbon",
+        "They store about the same amount",
+        "The ocean stores far more carbon than land",
+        "Land stores all the carbon from the ocean"
+      ],
+      correct: 2,
+      explanation:
+        "The ocean stores significantly more carbon than land, playing a crucial role in the global carbon cycle."
+    },
+    {
+      q: "What problem does Seaspiracy describe on the coast of Somalia?",
+      options: [
+        "Illegal fishing by foreign boats destroying local livelihoods",
+        "Oil drilling that caused pollution",
+        "Rising sea levels flooding towns",
+        "Coral bleaching near the reefs"
+      ],
+      correct: 0,
+      explanation:
+        "Seaspiracy highlights illegal fishing by foreign boats as a major problem on the coast of Somalia, impacting local communities."
+    },
+    {
+      q: "What was one consequence of illegal fishing near Somalia, according to the documentary?",
+      options: [
+        "A rise in tourism",
+        "A civil war",
+        "The beginning of modern piracy",
+        "The creation of national parks"
+      ],
+      correct: 2,
+      explanation:
+        "The documentary links illegal fishing near Somalia to the beginning of modern piracy in the region."
+    },
+    {
+      q: "What is 'the Grind' on the Faroe Islands?",
+      options: [
+        "A whale-watching festival",
+        "A traditional whale hunt",
+        "A type of fish market",
+        "A celebration of fishing season"
+      ],
+      correct: 1,
+      explanation:
+        "'The Grind' refers to a traditional whale hunt practiced on the Faroe Islands."
+    },
+    {
+      q: "How does Seaspiracy show the Grind to be controversial?",
+      options: [
+        "It supports the tradition as sustainable",
+        "It blames it for all ocean pollution",
+        "It shows the killing of pilot whales and questions cultural excuses",
+        "It celebrates it as eco-friendly"
+      ],
+      correct: 2,
+      explanation:
+        "The documentary portrays 'the Grind' as controversial by showing the killing of pilot whales and questioning the cultural justifications."
+    },
+    {
+      q: "What does the documentary say about marine protected areas (MPAs)?",
+      options: [
+        "They always stop overfishing completely",
+        "They are often not really protected in practice",
+        "They are too big to manage",
+        "They are only in Europe"
+      ],
+      correct: 1,
+      explanation:
+        "Seaspiracy claims that marine protected areas (MPAs) are often not effectively protected in practice."
+    },
+    {
+      q: "According to Seaspiracy, what is the best way to protect the ocean long-term?",
+      options: [
+        "Use fewer plastic bottles",
+        "Eat fish only once a week",
+        "Avoid seafood completely and reduce demand",
+        "Support large fishing companies"
+      ],
+      correct: 2,
+      explanation:
+        "The documentary suggests that avoiding seafood completely and reducing demand is the best long-term solution for ocean protection."
+    }
+  ];
+
+  // ---------------------------
+  // Quiz state & logic
+  // ---------------------------
+  const [playerName, setPlayerName] = useState("");
+  const [hasStarted, setHasStarted] = useState(false);
+  const [current, setCurrent] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(QUESTION_TIME);
+  const [selected, setSelected] = useState(null);
+  const [locked, setLocked] = useState(false);
+  const [score, setScore] = useState(0);
+  const [showExplanation, setShowExplanation] = useState(false);
+  const [finished, setFinished] = useState(false);
+
+  const timerRef = useRef(null);
+
+  useEffect(() => {
+    if (!hasStarted || finished) return;
+    if (locked) return; // stop timer when answered
+    setTimeLeft(QUESTION_TIME);
+  }, [current, hasStarted, finished, locked]);
+
+  useEffect(() => {
+    if (!hasStarted || finished) return;
+
+    if (!locked) {
+      clearInterval(timerRef.current);
+      timerRef.current = setInterval(() => {
+        setTimeLeft((t) => {
+          if (t <= 1) {
+            clearInterval(timerRef.current);
+            setLocked(true);
+            setSelected(null);
+            setShowExplanation(true);
+            return 0;
+          }
+          return t - 1;
+        });
+      }, 1000);
+    }
+
+    return () => clearInterval(timerRef.current);
+  }, [hasStarted, finished, locked, current]);
+
+  function startQuiz() {
+    if (!playerName.trim()) return;
+    setHasStarted(true);
+    setCurrent(0);
+    setScore(0);
+    setFinished(false);
+    setSelected(null);
+    setLocked(false);
+    setShowExplanation(false);
+    setTimeLeft(QUESTION_TIME);
+  }
+
+  function selectAnswer(idx) {
+    if (locked) return;
+    setSelected(idx);
+  }
+
+  function submitAnswer() {
+    if (locked) return;
+    setLocked(true);
+    clearInterval(timerRef.current);
+
+    const correctIdx = questions[current].correct;
+    if (selected === correctIdx) {
+      const bonus = Math.round((timeLeft / QUESTION_TIME) * MAX_BONUS);
+      const gained = BASE_POINTS + bonus;
+      setScore((s) => s + gained);
+    }
+    setShowExplanation(true);
+  }
+
+  function nextQuestion() {
+    if (current + 1 < questions.length) {
+      setCurrent(current + 1);
+      setSelected(null);
+      setLocked(false);
+      setShowExplanation(false);
+      setTimeLeft(QUESTION_TIME);
+    } else {
+      setFinished(true);
+      clearInterval(timerRef.current);
+    }
+  }
+
+  function restart() {
+    setHasStarted(false);
+    setFinished(false);
+    setCurrent(0);
+    setScore(0);
+    setSelected(null);
+    setLocked(false);
+    setShowExplanation(false);
+    setTimeLeft(QUESTION_TIME);
+  }
+
+  const progress = useMemo(() => {
+    return Math.round(((current) / questions.length) * 100);
+  }, [current, questions.length]);
+
+  // ---------------------------
+  // Teacher key data
+  // ---------------------------
+  const teacherKey = {
+    understanding: [
+      "1. Ghost nets cause plastic pollution and continue to catch animals (ghost fishing).",
+      "2. Dolphins and turtles are often caught unintentionally as bycatch in fishing gear.",
+      "3. MPAs help protect marine life, but their effectiveness is limited if rules are not enforced.",
+      "4. Oceans store large amounts of carbon dioxide and fish movement helps this process; losing fish reduces carbon storage.",
+      "5. The film questions labels like 'Dolphin Safe' because it claims they cannot reliably guarantee zero bycatch or sustainable practices."
+    ],
+    discussion: [
+      "- Consider the balance between economic needs of fishing communities and environmental protection. Discuss alternative livelihoods or sustainable fishing methods.",
+      "- Fish farming can reduce pressure on wild stocks but also create pollution and disease. Discuss regulations and best practices for sustainable aquaculture.",
+      "- Explore how consumer choices (e.g., reducing seafood consumption, choosing certified sustainable options) can influence the fishing industry.",
+      "- Brainstorm local initiatives: beach clean-ups, educational campaigns, supporting local sustainable businesses, advocating for policy changes."
+    ]
+  };
+
+  // ---------------------------
+  // UI Components
+  // ---------------------------
+  function Header() {
+    return (
+      <header className="bg-blue-900 text-white">
+        <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-blue-600 grid place-items-center font-bold">
+              SS
+            </div>
+            <div>
+              <h1 className="text-xl font-bold">Seaspiracy – Learning Page & Quiz</h1>
+              <p className="text-sm text-blue-200">Discover key facts and test your knowledge</p>
+            </div>
+          </div>
+          <nav className="hidden sm:flex gap-4 text-sm">
+            <a href="#info" className="hover:underline">Info</a>
+            <a href="#handout" className="hover:underline">Handout</a>
+            <a href="#quiz" className="hover:underline">Quiz</a>
+          </nav>
+        </div>
+      </header>
+    );
+  }
+
+  function Hero() {
+    return (
+      <section className="bg-gradient-to-b from-blue-50 to-white">
+        <div className="max-w-5xl mx-auto px-4 py-10 grid md:grid-cols-2 gap-8 items-center">
+          <div>
+            <h2 className="text-3xl font-bold text-blue-900 mb-3">
+              What is behind Seaspiracy?
+            </h2>
+            <p className="text-gray-700 mb-4">
+              The Netflix documentary Seaspiracy shows the hidden consequences of the global
+              fishing industry, questions some certifications, and calls for
+              ocean protection and more mindful consumption.
+            </p>
+            <ul className="list-disc ml-5 text-gray-700 space-y-2">
+              {infoContent.bullets.slice(0, 3).map((b, i) => (
+                <li key={i}>{b}</li>
+              ))}
+            </ul>
+            <div className="flex gap-3 mt-6">
+              <a href="#quiz" className="inline-block bg-blue-700 hover:bg-blue-800 text-white px-5 py-2 rounded-md">
+                Go to Quiz
+              </a>
+              <a href="#handout" className="inline-block border border-blue-200 text-blue-800 hover:bg-blue-50 px-5 py-2 rounded-md">
+                Read Handout
+              </a>
+            </div>
+          </div>
+          <div className="rounded-xl overflow-hidden border border-blue-100 shadow-sm">
+            <img
+              src="https://placehold.co/800x500?text=Ocean+%26+Fishing"
+              alt={infoContent.imgAlt}
+              className="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  function InfoSection() {
+    return (
+      <section id="info" className="bg-white">
+        <div className="max-w-5xl mx-auto px-4 py-10">
+          <h3 className="text-2xl font-bold text-blue-900 mb-2">{infoContent.title}</h3>
+          <p className="text-gray-700 mb-4">{infoContent.subtitle}</p>
+          <div className="grid md:grid-cols-2 gap-6">
+            <div>
+              <ul className="list-disc ml-5 text-gray-700 space-y-2">
+                {infoContent.bullets.map((b, i) => (
+                  <li key={i}>{b}</li>
+                ))}
+              </ul>
+              <p className="text-xs text-gray-500 mt-4">
+                Note: Some statements in the film are controversial. To get a full picture,
+                check scientific sources and official statements.
+              </p>
+            </div>
+            <div className="rounded-xl overflow-hidden border border-blue-100 shadow-sm">
+              <img
+                src="https://placehold.co/800x500?text=Protect+the+Ocean"
+                alt="Protect the ocean"
+                className="w-full h-full object-cover"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // ---------------------------
+  // Handout with print styles (Name, Date, Page X of Y)
+  // ---------------------------
+  function HandoutSection() {
+    return (
+      <section id="handout" className="bg-white">
+        <style>{`
+          @media print {
+            body * { visibility: hidden; }
+            #handout, #handout * { visibility: visible; }
+            #handout { position: absolute; left: 0; top: 0; width: 100%; }
+            .no-print { display: none !important; }
+            .page-break { page-break-before: always; }
+            .student-info { margin-bottom: 10mm; display: flex; justify-content: space-between; font-size: 12px; }
+            .student-info div { flex: 1; margin-right: 20mm; }
+            .student-info div:last-child { margin-right: 0; }
+            @page { margin: 15mm; }
+          }
+          /* Print footer with automatic page numbers (supported in most modern browsers) */
+          @media print {
+            #print-footer { position: fixed; bottom: 6mm; right: 15mm; font-size: 10px; color: #1f2937; }
+            #print-footer::after { content: "Page " counter(page) " of " counter(pages); }
+          }
+        `}</style>
+        <div className="max-w-3xl mx-auto px-6 py-10 text-gray-800">
+          <div className="no-print flex items-center justify-between mb-6">
+            <h3 className="text-2xl font-bold text-blue-900">Student Handout (B2)</h3>
+            <button
+              onClick={() => window.print()}
+              className="px-4 py-2 rounded-md bg-blue-700 text-white hover:bg-blue-800"
+            >
+              Print handout
+            </button>
+          </div>
+
+          <div className="prose prose-blue max-w-none">
+            <div className="student-info">
+              <div>Name: _________________________</div>
+              <div>Date: _________________________</div>
+            </div>
+            <h1 className="text-2xl font-bold text-blue-900 mb-2">Seaspiracy — Student Handout (B2)</h1>
+            <p className="text-sm text-gray-600 mb-4">Age group: 17 • Length: 1–2 pages • Purpose: Understand key ideas and discuss them in class.</p>
+
+            <h2 className="text-xl font-semibold text-blue-900 mt-4">1) What the documentary is about</h2>
+            <p>
+              Seaspiracy (2021) is a Netflix documentary that looks at how industrial fishing affects
+              the ocean and our planet. It talks about overfishing, bycatch (animals caught by accident),
+              fish farms, lost fishing nets, and the role of labels and certifications. The film also connects
+              the ocean to climate change and asks viewers to think about their food choices.
+            </p>
+
+            <h2 className="text-xl font-semibold text-blue-900 mt-4">2) Why it matters</h2>
+            <ul className="list-disc ml-5">
+              <li>Oceans provide food, jobs, and support millions of people worldwide.</li>
+              <li>Healthy oceans store carbon and help slow climate change.</li>
+              <li>Marine life and ecosystems are stressed by overfishing and pollution.</li>
+            </ul>
+
+            <h2 className="text-xl font-semibold text-blue-900 mt-4">3) Key ideas</h2>
+            <ul className="list-disc ml-5">
+              <li><strong>Overfishing:</strong> Catching fish faster than they can reproduce can collapse fish stocks.</li>
+              <li><strong>Bycatch:</strong> Dolphins, turtles, and seabirds are often caught by accident in nets and lines.</li>
+              <li><strong>Ghost nets:</strong> Lost or discarded nets keep catching animals and add to ocean plastic.</li>
+              <li><strong>Fish farming (aquaculture):</strong> Can cause pollution and disease if not well managed.</li>
+              <li><strong>Labels (e.g., “Dolphin Safe”, MSC):</strong> The film questions how reliable some labels are.</li>
+              <li><strong>Marine Protected Areas (MPAs):</strong> They help, but are not always enforced well.</li>
+              <li><strong>Climate links:</strong> Oceans store a lot of carbon; losing big fish can reduce this storage.</li>
+            </ul>
+
+            <h2 className="text-xl font-semibold text-blue-900 mt-4">4) Quick facts</h2>
+            <ul className="list-disc ml-5">
+              <li>Fishing gear (ghost nets) is a major source of harmful ocean plastic.</li>
+              <li>Some fish farms face problems with pollution and disease.</li>
+              <li>Illegal fishing can hurt local communities (e.g., Somalia) and even lead to piracy.</li>
+              <li>The Faroe Islands’ “Grind” is a traditional whale hunt shown in the film.</li>
+              <li>Some claims in the documentary are debated by experts. Cross-checking sources is useful.</li>
+            </ul>
+
+            <h2 className="text-xl font-semibold text-blue-900 mt-4">5) Key vocabulary (B2)</h2>
+            <div className="grid md:grid-cols-2 gap-3">
+              <ul className="list-disc ml-5">
+                <li><strong>Overfishing:</strong> Taking too many fish so the population cannot recover.</li>
+                <li><strong>Bycatch:</strong> Animals caught by accident while fishing for something else.</li>
+                <li><strong>Aquaculture:</strong> Farming fish or seafood in tanks or the sea.</li>
+                <li><strong>Ghost nets:</strong> Lost fishing nets that continue to catch animals.</li>
+              </ul>
+              <ul className="list-disc ml-5">
+                <li><strong>Certification:</strong> An official label that says a product meets certain standards.</li>
+                <li><strong>Marine Protected Area (MPA):</strong> A sea region with special rules to protect nature.</li>
+                <li><strong>Carbon storage:</strong> Keeping carbon out of the air to slow climate change.</li>
+                <li><strong>Illegal fishing:</strong> Fishing without permission or breaking rules.</li>
+              </ul>
+            </div>
+
+            <h2 className="text-xl font-semibold text-blue-900 mt-4">6) Check your understanding</h2>
+            <ol className="list-decimal ml-5">
+              <li>What are two problems linked to ghost nets?</li>
+              <li>Why is bycatch a risk for dolphins and turtles?</li>
+              <li>How can MPAs help, and what is one limitation?</li>
+              <li>What connection does the film make between oceans and climate?</li>
+              <li>Why does the film question some labels?</li>
+            </ol>
+
+            <h2 className="text-xl font-semibold text-blue-900 mt-4">7) Discuss (17+)</h2>
+            <ul className="list-disc ml-5">
+              <li>Should labels like “Dolphin Safe” be changed or improved? How?</li>
+              <li>Is fish farming part of the problem, the solution, or both?</li>
+              <li>How can we balance jobs in fishing with protecting the ocean?</li>
+              <li>What actions could your school or town take to help the ocean?</li>
+            </ul>
+
+            <h2 className="text-xl font-semibold text-blue-900 mt-4">8) Action ideas</h2>
+            <ul className="list-disc ml-5">
+              <li>Learn where your seafood comes from and ask questions.</li>
+              <li>Reduce seafood consumption or choose options with strong, transparent standards.</li>
+              <li>Support ocean-friendly policies and local clean-up projects.</li>
+              <li>Share what you learn with friends and family.</li>
+            </ul>
+
+            <p className="text-xs text-gray-600 mt-6">
+              Note: Some claims in Seaspiracy are debated by scientists and organizations. Use multiple sources to build your own informed view.
+            </p>
+          </div>
+        </div>
+        {/* Print footer for page numbers */}
+        <div id="print-footer" aria-hidden="true" />
+      </section>
+    );
+  }
+
+  function TeacherKeySection({ teacherKey }) {
+    return (
+      <section id="teacher-key" className="bg-gray-100 p-6 mt-10 no-print">
+        <div className="max-w-3xl mx-auto">
+          <h3 className="text-2xl font-bold text-gray-900 mb-4">Teacher Key (Do Not Print for Students)</h3>
+
+          <div className="mb-6">
+            <h4 className="text-xl font-semibold text-gray-800 mb-2">6) Check your understanding - Suggested Answers</h4>
+            <ol className="list-decimal ml-5 text-gray-700 space-y-2">
+              {teacherKey.understanding.map((answer, i) => (
+                <li key={i}>{answer}</li>
+              ))}
+            </ol>
+          </div>
+
+          <div>
+            <h4 className="text-xl font-semibold text-gray-800 mb-2">7) Discuss (17+) - Discussion Points</h4>
+            <ul className="list-disc ml-5 text-gray-700 space-y-2">
+              {teacherKey.discussion.map((point, i) => (
+                <li key={i}>{point}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  function StartCard() {
+    return (
+      <div className="bg-white rounded-xl border border-blue-100 shadow-sm p-6">
+        <h4 className="text-xl font-semibold text-blue-900 mb-2">Kahoot-style Quiz</h4>
+        <p className="text-gray-700 mb-4">
+          Answer {questions.length} questions within {QUESTION_TIME} seconds per question.
+          The faster you answer correctly, the more points you get.
+        </p>
+        <div className="grid sm:grid-cols-[1fr_auto] gap-3 items-end">
+          <div>
+            <label className="block text-sm text-gray-600 mb-1">Your name</label>
+            <input
+              type="text"
+              placeholder="e.g., Ocean protector"
+              className="w-full border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-300"
+              value={playerName}
+              onChange={(e) => setPlayerName(e.target.value)}
+            />
+          </div>
+          <button
+            className={`px-5 py-2 rounded-md text-white ${playerName.trim() ? "bg-blue-700 hover:bg-blue-800" : "bg-gray-400 cursor-not-allowed"}`}
+            onClick={startQuiz}
+            disabled={!playerName.trim()}
+            aria-disabled={!playerName.trim()}
+          >
+            Start
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  function TimerBar() {
+    const width = Math.max(0, Math.round((timeLeft / QUESTION_TIME) * 100));
+    return (
+      <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+        <div
+          className={`h-3 ${timeLeft <= 5 ? "bg-red-500" : "bg-green-500"}`}
+          style={{ width: width + "%" }}
+        />
+      </div>
+    );
+  }
+
+  function QuizCard() {
+    const q = questions[current];
+
+    return (
+      <div className="bg-white rounded-xl border border-blue-100 shadow-sm p-6">
+        <div className="flex items-center justify-between mb-3">
+          <div className="text-sm text-gray-600">
+            Question {current + 1} / {questions.length}
+          </div>
+          <div className="text-sm font-semibold text-blue-900">
+            Player: {playerName} • Points: {score}
+          </div>
+        </div>
+        <TimerBar />
+        <div className="mt-4">
+          <h4 className="text-lg font-semibold text-blue-900 mb-3">{q.q}</h4>
+          <div className="grid sm:grid-cols-2 gap-3">
+            {q.options.map((opt, idx) => {
+              const isCorrect = idx === q.correct;
+              const isSelected = selected === idx;
+              const base =
+                "w-full text-left px-4 py-3 rounded-lg border transition focus:outline-none";
+              let classes = "border-gray-200 hover:border-blue-300 hover:bg-blue-50";
+              if (locked) {
+                if (isCorrect) classes = "border-green-500 bg-green-50";
+                else if (isSelected) classes = "border-red-500 bg-red-50";
+                else classes = "border-gray-200 bg-gray-50";
+              }
+              return (
+                <button
+                  key={idx}
+                  className={`${base} ${classes}`}
+                  onClick={() => selectAnswer(idx)}
+                  disabled={locked}
+                  aria-pressed={isSelected}
+                >
+                  <span className="font-medium">{opt}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-3 mt-4">
+            {!locked ? (
+              <button
+                className={`px-5 py-2 rounded-md text-white ${selected !== null ? "bg-blue-700 hover:bg-blue-800" : "bg-gray-400 cursor-not-allowed"}`}
+                onClick={submitAnswer}
+                disabled={selected === null}
+              >
+                Submit
+              </button>
+            ) : (
+              <button
+                className="px-5 py-2 rounded-md text-white bg-blue-700 hover:bg-blue-800"
+                onClick={nextQuestion}
+              >
+                {current + 1 < questions.length ? "Next question" : "Show results"}
+              </button>
+            )}
+
+            <div className="ml-auto">
+              <span className={`text-sm ${timeLeft <= 5 ? "text-red-600" : "text-gray-700"}`}>
+                Time left: {timeLeft}s
+              </span>
+            </div>
+          </div>
+
+          {showExplanation && (
+            <div className="mt-4 p-3 rounded-md bg-blue-50 border border-blue-100 text-sm text-blue-900">
+              <strong>Explanation: </strong>
+              {q.explanation}
+              {selected === q.correct ? (
+                <div className="mt-2 text-green-700">
+                  +{BASE_POINTS} base points + speed bonus
+                </div>
+              ) : (
+                <div className="mt-2 text-red-700">No points this time.</div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  function ResultCard() {
+    const maxScore = questions.length * (BASE_POINTS + MAX_BONUS);
+    const percent = Math.round((score / maxScore) * 100);
+
+    let title = "Well done!";
+    if (percent >= 85) title = "Fantastic!";
+    else if (percent >= 70) title = "Great!";
+    else if (percent >= 50) title = "Well done!";
+    else title = "Keep going!";
+
+    return (
+      <div className="bg-white rounded-xl border border-blue-100 shadow-sm p-6 text-center">
+        <h4 className="text-2xl font-bold text-blue-900 mb-2">{title}</h4>
+        <p className="text-gray-700 mb-4">
+          {playerName}, you scored {score} points ({percent}%).
+        </p>
+        <div className="mx-auto max-w-md text-left text-gray-700 space-y-2">
+          <p>
+            Notes: The quiz is based on main ideas from the documentary and common facts. Because some points
+            are debated, it helps to read scientific sources, NGOs, and official reports.
+          </p>
+        </div>
+        <div className="flex gap-3 justify-center mt-6">
+          <button
+            className="px-5 py-2 rounded-md text-white bg-blue-700 hover:bg-blue-800"
+            onClick={restart}
+          >
+            Play again
+          </button>
+          <a
+            href="#info"
+            className="px-5 py-2 rounded-md border border-blue-200 text-blue-800 hover:bg-blue-50"
+          >
+            More info
+          </a>
+        </div>
+      </div>
+    );
+  }
+
+  function QuizSection() {
+    return (
+      <section id="quiz" className="bg-blue-50">
+        <div className="max-w-5xl mx-auto px-4 py-10">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-2xl font-bold text-blue-900">Quiz</h3>
+            <div className="text-sm text-gray-600">
+              Progress: {progress}% • Total questions: {questions.length}
+            </div>
+          </div>
+
+          {!hasStarted && !finished && <StartCard />}
+          {hasStarted && !finished && <QuizCard />}
+          {finished && <ResultCard />}
+        </div>
+      </section>
+    );
+  }
+
+  function Footer() {
+    return (
+      <footer className="bg-blue-900 text-blue-100">
+        <div className="max-w-5xl mx-auto px-4 py-6 text-sm flex flex-col sm:flex-row items-center justify-between gap-2">
+          <div>© {new Date().getFullYear()} Seaspiracy Learning Quiz</div>
+          <div className="text-blue-200">
+            Tip: Also inform yourself using scientific organizations and reliable media.
+          </div>
+        </div>
+      </footer>
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Header />
+      <Hero />
+      <InfoSection />
+      <HandoutSection />
+      <TeacherKeySection teacherKey={teacherKey} />
+      <QuizSection />
+      <Footer />
+    </div>
+  );
+}
